@@ -18,7 +18,7 @@
   :in-order-to ((test-op (test-op "css-protocol/tests"))))
 
 (defsystem "css-protocol/tests"
-  :depends-on ("css-protocol" "rove")
+  :depends-on ("css-protocol" (:version "rove" "0.11.1"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
