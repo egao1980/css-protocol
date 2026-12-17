@@ -83,6 +83,26 @@
       (when condition
         (ok (equal bad (css-error-input condition)) (format nil "input kept: ~S" bad))))))
 
+(deftest selector-comment-in-brackets-refused
+  "css-protocol#5: a /* kept inside () or [] would comment out the rest of the sheet."
+  (dolist (bad '("a:is(/*)" "a[x=/*]" "a:not(/* c */ b)" "a:is(b /*" "a[x=\"y\" /*]"))
+    (ok (signals (parse-selector-list bad) 'css-invalid-selector)
+        (format nil "refused: ~S" bad)))
+  (ok (signals (make-rule "a:is(/*)" (list (make-declaration "color" "red")))
+               'css-invalid-selector)
+      "make-rule refuses it too")
+  (ok (signals (scope-stylesheet
+                (make-stylesheet (list (make-rule ".w:not(/*)" (list (make-declaration "color" "red")))))
+                "#widget")
+               'css-invalid-selector)
+      "so does a scoped sheet")
+  (ok (equal '("a[title=\"/*\"]")
+             (mapcar #'selector-text (parse-selector-list "a[title=\"/*\"]")))
+      "/* inside a quoted string is text")
+  (ok (equal '("a:is(b/c)")
+             (mapcar #'selector-text (parse-selector-list "a:is(b/c)")))
+      "a lone / stays"))
+
 (deftest selector-invalid-is-syntax-error
   (ok (signals (parse-selector-list "a {") 'css-syntax-error))
   (ok (signals (parse-selector-list "a {") 'css-error))
