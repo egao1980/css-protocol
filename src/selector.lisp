@@ -142,6 +142,9 @@
                             (unless (eql c (pop stack)) (fail "mismatched bracket"))
                             (incf pos)
                             (when (null stack) (return)))
+                           ((and (char= c #\/) (eql (peek 1) #\*))
+                            ;; Written back as is, a comment opener would swallow the rest of the sheet.
+                            (fail "comments are not allowed in a selector"))
                            ((find c "{};&<")
                             (fail (format nil "~C is not allowed in a selector" c)))
                            ((and (char= c #\|) (not (eql (peek 1) #\=)))

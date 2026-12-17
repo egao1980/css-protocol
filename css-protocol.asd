@@ -1,5 +1,5 @@
 (defsystem "css-protocol"
-  :version "0.1.0"
+  :version "0.1.1"
   :description "CLOS stylesheet model, pretty / minified serializer, themes, scoping and used-rule pruning (stack-css)"
   :author "Nikolai Matiushev"
   :license "MIT"
