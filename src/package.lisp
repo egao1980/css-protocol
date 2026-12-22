@@ -14,6 +14,7 @@
    #:css-invalid-property
    #:css-invalid-value
    #:css-invalid-identifier
+   #:css-invalid-escape
    #:css-invalid-prelude
    #:css-no-backend
    #:css-no-backend-source
@@ -32,6 +33,7 @@
 
    ;; values (src/values.lisp)
    #:css-ident
+   #:css-unescape
    #:css-string
    #:css-url
    #:css-var

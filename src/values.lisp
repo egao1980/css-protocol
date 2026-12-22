@@ -47,6 +47,58 @@
       (%refuse 'css-invalid-identifier "empty identifier")
       (%serialize-ident string)))
 
+(defun %unescape-text (string)
+  "STRING with CSS Syntax 3 escapes decoded (4.3.7, string context)."
+  (let ((n (length string))
+        (i 0))
+    (with-output-to-string (out)
+      (loop while (< i n)
+            do (let ((c (char string i)))
+                 (if (char= c #\\)
+                     (progn
+                       (incf i)
+                       (when (>= i n)
+                         (%refuse 'css-invalid-escape "trailing backslash in escape"))
+                       (let ((next (char string i)))
+                         (cond
+                           ((%newline-p next)
+                            (when (char= next #\Return)
+                              (let ((j (1+ i)))
+                                (when (and (< j n)
+                                           (char= (char string j) #\Newline))
+                                  (setf i j))))
+                            (incf i))
+                           ((%hex-digit-p next)
+                            (let* ((limit (min n (+ i 6)))
+                                   (end (or (position-if-not #'%hex-digit-p string
+                                                             :start i :end limit)
+                                            limit))
+                                   (code (parse-integer string :start i :end end :radix 16)))
+                              (when (< end n)
+                                (let ((space (char string end)))
+                                  (when (%css-whitespace-p space)
+                                    (incf end)
+                                    (when (and (char= space #\Return)
+                                               (< end n)
+                                               (char= (char string end) #\Newline))
+                                      (incf end)))))
+                              (write-char (if (or (zerop code)
+                                                  (<= #xD800 code #xDFFF)
+                                                  (> code #x10FFFF))
+                                              (code-char #xFFFD)
+                                              (code-char code))
+                                          out)
+                              (setf i end)))
+                           (t (write-char next out) (incf i)))))
+                     (progn (write-char c out) (incf i))))))))
+
+(defun css-unescape (string)
+  "STRING with CSS Syntax 3 escapes decoded (consume an escaped code point).
+A trailing backslash signals CSS-INVALID-ESCAPE with USE-VALUE (revalidated)
+and SKIP-INVALID (NIL)."
+  (%require-type string 'string)
+  (values (%validate string #'%unescape-text)))
+
 (defun css-ident (string)
   "STRING serialized as a CSS identifier. Signals CSS-INVALID-IDENTIFIER for
 \"\" with USE-VALUE (escape the replacement) and SKIP-INVALID (NIL)."

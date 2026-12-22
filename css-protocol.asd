@@ -1,5 +1,5 @@
 (defsystem "css-protocol"
-  :version "0.1.1"
+  :version "0.2.0"
   :description "CLOS stylesheet model, pretty / minified serializer, themes, scoping and used-rule pruning (stack-css)"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -29,7 +29,8 @@
                (:file "scope-test")
                (:file "used-rules-test")
                (:file "condition-test")
-               (:file "backend-test"))
+               (:file "backend-test")
+               (:file "unescape-test"))
   :perform (test-op (o c)
-             (unless (symbol-call :rove :run c)
-               (error "tests failed for ~A" (component-name c)))))
+                    (unless (symbol-call :rove :run c)
+                      (error "tests failed for ~A" (component-name c)))))
