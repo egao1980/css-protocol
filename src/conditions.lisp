@@ -55,6 +55,12 @@
   (:documentation "An empty identifier (css-ident, keyframes name, layer segment)."))
 (defmethod css-syntax-error-kind ((c css-invalid-identifier)) "Invalid CSS identifier")
 
+(define-condition css-invalid-escape (css-syntax-error)
+  ()
+  (:documentation "A trailing backslash at the end of CSS text."))
+
+(defmethod css-syntax-error-kind ((c css-invalid-escape)) "Invalid CSS escape")
+
 (define-condition css-invalid-prelude (css-syntax-error) ()
   (:documentation "A media query, supports condition or import option that fails the text rules."))
 (defmethod css-syntax-error-kind ((c css-invalid-prelude)) "Invalid CSS at-rule prelude")
